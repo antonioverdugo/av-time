@@ -15,7 +15,6 @@ import java.util.List;
 import javax.swing.BoxLayout;
 import javax.swing.GroupLayout;
 import javax.swing.GroupLayout.Alignment;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -170,7 +169,7 @@ public class WindowConfig extends JFrame implements ActionListener {
 		pnHeader.setLayout(new GridLayout(1, 0, 0, 0));
 
 		JLabel lblAvtime = new JLabel("Av-Time");
-		lblAvtime.setIcon(new ImageIcon(AppIcon.getICON()));
+		lblAvtime.setIcon(AppIcon.getImageIcon());
 		lblAvtime.setFont(new Font("sansserif", Font.BOLD | Font.ITALIC, 40));
 		lblAvtime.setHorizontalAlignment(SwingConstants.CENTER);
 		lblAvtime.setHorizontalTextPosition(SwingConstants.RIGHT);

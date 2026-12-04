@@ -4,14 +4,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class Process {
-	private static DateTimeFormatter fmTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-	private static final StringBuilder sb = new StringBuilder(5);
+	private static final DateTimeFormatter FM_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	private Process() {
 	}
 
 	public static String formatTime(int minutes, int seconds) {
-		sb.setLength(0);
+		StringBuilder sb = new StringBuilder(5);
 		if (minutes < 10) {
 			sb.append('0');
 		}
@@ -33,7 +32,7 @@ public class Process {
 	}
 
 	public static String getDateTimeFomat() {
-		return LocalDateTime.now().format(Process.fmTimeFormatter);
+		return LocalDateTime.now().format(FM_TIME_FORMATTER);
 	}
 
 }

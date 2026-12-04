@@ -184,7 +184,7 @@ public class WindowCreateCountdownDialog extends JDialog implements ActionListen
 		lblTitleAddCountdown.setVerticalTextPosition(SwingConstants.TOP);
 		lblTitleAddCountdown.setVerticalAlignment(SwingConstants.TOP);
 		lblTitleAddCountdown.setMaximumSize(new Dimension(500, 60));
-		lblTitleAddCountdown.setFont(new Font("sansserfif", Font.BOLD, 36));
+		lblTitleAddCountdown.setFont(new Font("sansserif", Font.BOLD, 36));
 		lblTitleAddCountdown.setMinimumSize(new Dimension(500, 60));
 		lblTitleAddCountdown.setPreferredSize(new Dimension(500, 60));
 		lblTitleAddCountdown.setSize(new Dimension(500, 60));

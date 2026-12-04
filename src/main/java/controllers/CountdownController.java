@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.border.MatteBorder;
@@ -154,6 +155,8 @@ public class CountdownController {
 		if (countdownTimer != null) {
 			countdownTimer.stop();
 		}
+		// 100 ms: con intervalos mayores el cambio de segundo cae en un punto
+		// aleatorio del intervalo y el display parece saltar de forma irregular
 		countdownTimer = new Timer(100, e -> {
 			remainingMillis = endTimeMillis - System.currentTimeMillis();
 			if (remainingMillis <= 0) {
@@ -240,42 +243,49 @@ public class CountdownController {
 	}
 
 	public void deleteCountdown(int id, CardCountdownBuilder cardCountdownBuilder) {
-		if (paused || !running) {
-			if (windowConfig.confirmDeleteCountdown() == 0) {
+		boolean isRunningCard = cardCountdownRunning != null
+				&& cardCountdownBuilder.getId() == cardCountdownRunning.getId();
 
-				if (countdownDao.deleteCountdown(id)) {
-					windowConfig.deleteCountdownPanel(cardCountdownBuilder.getWrapper());
-					if (cardCountdownRunning != null) {
-						if (cardCountdownBuilder.getId() == cardCountdownRunning.getId()) {
-							windowTimer.getPnCenter().setBorder(null);
-							windowTimer.getLblCountdown().setText("");
-							windowTimer.getLblSpeakerName().setText("");
-						}
-					}
-				} else {
-					windowConfig.errorDeleteCountdown();
-				}
-
-			}
-		} else if (running && cardCountdownBuilder.getId() != cardCountdownRunning.getId()) {
-			if (windowConfig.confirmDeleteCountdown() == 0) {
-				if (countdownDao.deleteCountdown(id)) {
-
-					windowConfig.deleteCountdownPanel(cardCountdownBuilder.getWrapper());
-					if (cardCountdownBuilder.getId() == cardCountdownRunning.getId()) {
-						windowTimer.getPnCenter().setBorder(null);
-						windowTimer.getLblCountdown().setText("");
-						windowTimer.getLblSpeakerName().setText("");
-					}
-				} else {
-
-					windowConfig.errorDeleteCountdown();
-				}
-			}
+		if (running && !isRunningCard) {
+			// Hay un countdown en marcha, pero se puede borrar cualquier otra tarjeta
+			confirmAndDelete(id, cardCountdownBuilder, false);
+		} else if (!running) {
+			// Nada en marcha (o en pausa): se puede borrar, incluida la tarjeta pausada
+			confirmAndDelete(id, cardCountdownBuilder, isRunningCard);
 		} else {
 			JOptionPane.showMessageDialog(null, "El countdown se esta ejecutando, parelo si quiere eliminarlo",
 					"Warning", JOptionPane.WARNING_MESSAGE);
 		}
+	}
+
+	private void confirmAndDelete(int id, CardCountdownBuilder cardCountdownBuilder, boolean wasRunningCard) {
+		if (windowConfig.confirmDeleteCountdown() != 0) {
+			return;
+		}
+		if (!countdownDao.deleteCountdown(id)) {
+			windowConfig.errorDeleteCountdown();
+			return;
+		}
+		windowConfig.deleteCountdownPanel(cardCountdownBuilder.getWrapper());
+		if (wasRunningCard) {
+			resetRunningState();
+		}
+	}
+
+	// Deja el coordinador limpio cuando la tarjeta que estaba en marcha se borra
+	private void resetRunningState() {
+		if (countdownTimer != null) {
+			countdownTimer.stop();
+		}
+		running = false;
+		paused = false;
+		remainingMillis = 0;
+		idRunningCountdown = -1;
+		cardCountdownRunning = null;
+		button = null;
+		windowTimer.getPnCenter().setBorder(null);
+		windowTimer.getLblCountdown().setText("");
+		windowTimer.getLblSpeakerName().setText("");
 	}
 
 	public void updateCountdownContainer(CountdownModel countdownModel, CardCountdownBuilder cardCountdownBuilder) {
@@ -308,7 +318,8 @@ public class CountdownController {
 		windowTimer.setDateTime(dateTimeString);
 		scheduled.scheduleAtFixedRate(() -> {
 			String formatDateTime = Process.getDateTimeFomat();
-			windowTimer.setDateTime(formatDateTime);
+			// Swing no es thread-safe: el label se actualiza en el EDT
+			SwingUtilities.invokeLater(() -> windowTimer.setDateTime(formatDateTime));
 		}, 0, 1, TimeUnit.MINUTES);
 	}
 
